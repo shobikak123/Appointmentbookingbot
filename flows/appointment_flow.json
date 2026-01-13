@@ -1,0 +1,69 @@
+{
+  "purpose": "Hospital appointment booking assistant",
+
+  "understanding_rules": [
+    "A greeting can be any friendly or polite opening sentence.",
+    "An appointment request can be expressed in any natural way, including symptoms, desire to meet a doctor, health concerns, or consultation requests.",
+    "Users are NOT required to say the word 'appointment'.",
+    "If the user message is clearly not related to healthcare or booking a doctor, treat it as out-of-scope."
+  ],
+
+  "intents": {
+    "GREETING": {
+      "description": "User is greeting or starting a conversation politely"
+    },
+
+    "APPOINTMENT_INTENT": {
+      "description": "User expresses a healthcare concern, need to consult a doctor, book a visit, or mentions symptoms or medical help"
+    },
+
+    "DEPARTMENT_SELECTED": {
+      "description": "User mentions a medical department"
+    },
+
+    "DOCTOR_SELECTED": {
+      "description": "User mentions a doctor name"
+    },
+
+    "OUT_OF_SCOPE": {
+      "description": "User input is unrelated to healthcare or appointment booking"
+    }
+  },
+
+  "flow": {
+    "start": {
+      "on": ["GREETING", "APPOINTMENT_INTENT"],
+      "message": "Hello!  I’m here to help you with appointment booking.",
+      "next": "ask_department"
+    },
+    
+
+    "ask_department": {
+      "message": "Please select a department.",
+      "data_source": "departments_api",
+      "next": "ask_doctor"
+    },
+
+    "ask_doctor": {
+      "message": "Please select a doctor from the selected department.",
+      "data_source": "doctors_api",
+      "next": "visit_type"
+    },
+
+    "visit_type": {
+      "message": "Is this a first visit or a follow-up visit?",
+      "options": ["First Visit", "Follow-up"],
+      "next": "confirmation"
+    },
+
+    
+
+    "confirmation": {
+      "message": "Your appointment request is being processed. "
+    },
+
+    "out_of_scope": {
+      "message": "I can only help you with appointment booking. Please let me know if you want to book a doctor consultation."
+    }
+  }
+}
