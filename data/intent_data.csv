@@ -1,0 +1,77 @@
+text,intent
+hi,GREETING
+hello,GREETING
+hey,GREETING
+hii,GREETING
+hey there,GREETING
+good morning,GREETING
+good afternoon,GREETING
+good evening,GREETING
+how are you,GREETING
+whats up,GREETING
+hello bot,GREETING
+hi bot,GREETING
+hey bot,GREETING
+yo,GREETING
+hiya,GREETING
+morning,GREETING
+
+who are you,BOT_INFO
+what are you,BOT_INFO
+what can you do,BOT_INFO
+what is this bot,BOT_INFO
+how can you help,BOT_INFO
+are you a doctor,BOT_INFO
+tell me about yourself,BOT_INFO
+introduce yourself,BOT_INFO
+what is your function,BOT_INFO
+what is your purpose,BOT_INFO
+
+book appointment,APPOINTMENT
+book an appointment,APPOINTMENT
+schedule appointment,APPOINTMENT
+need appointment,APPOINTMENT
+need to see doctor,APPOINTMENT
+doctor appointment,APPOINTMENT
+hospital appointment,APPOINTMENT
+i want to see a doctor,APPOINTMENT
+help me book appointment,APPOINTMENT
+set appointment,APPOINTMENT
+get me a doctor,APPOINTMENT
+
+i have chest pain,MEDICAL
+chest pain,MEDICAL
+heart pain,MEDICAL
+headache,MEDICAL
+severe headache,MEDICAL
+stomach pain,MEDICAL
+abdominal pain,MEDICAL
+fever,MEDICAL
+fever and cough,MEDICAL
+cold and cough,MEDICAL
+body pain,MEDICAL
+feeling sick,MEDICAL
+dizzy,MEDICAL
+nausea,MEDICAL
+vomiting,MEDICAL
+sore throat,MEDICAL
+back pain,MEDICAL
+migraine,MEDICAL
+flu symptoms,MEDICAL
+
+tell me a joke,OUT_OF_SCOPE
+joke please,OUT_OF_SCOPE
+what is the weather,OUT_OF_SCOPE
+weather today,OUT_OF_SCOPE
+how to cook biryani,OUT_OF_SCOPE
+food recipe,OUT_OF_SCOPE
+who is prime minister,OUT_OF_SCOPE
+python tutorial,OUT_OF_SCOPE
+movie suggestion,OUT_OF_SCOPE
+song recommendation,OUT_OF_SCOPE
+play music,OUT_OF_SCOPE
+tell me a story,OUT_OF_SCOPE
+news update,OUT_OF_SCOPE
+sports scores,OUT_OF_SCOPE
+stock prices,OUT_OF_SCOPE
+random question,OUT_OF_SCOPE

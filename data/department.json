@@ -1,0 +1,110 @@
+{
+  "ANAESTHESIA": {
+    "symptoms": ["pre-op evaluation", "anxiety before surgery", "pain management requirement"],
+    "related_issues": ["post-surgical pain", "critical care monitoring"],
+    "possible_diseases": ["Post-operative pain", "Anesthetic complications"],
+    "description": "Provides anesthesia care for surgeries and procedures, managing patient comfort and safety."
+  },
+  "ANAESTHESIA CTU": {
+    "symptoms": ["critical patient pre-op assessment", "pain management requests", "post-surgical monitoring"],
+    "related_issues": ["ICU readiness", "complex anesthesia planning"],
+    "possible_diseases": ["Surgical preparation complications", "Pain management issues"],
+    "description": "Critical care anesthesia for high-risk surgical patients."
+  },
+  "ANAESTHESIA ICU": {
+    "symptoms": ["post-op pain", "respiratory monitoring", "critical care support"],
+    "related_issues": ["ventilation support", "sedation management"],
+    "possible_diseases": ["Respiratory failure", "Post-operative complications"],
+    "description": "Provides anesthesia and critical care support in the ICU."
+  },
+  "BLOOD BANK": {
+    "symptoms": ["need for blood transfusion", "anemia", "pre-surgery blood preparation"],
+    "related_issues": ["low hemoglobin", "blood disorders"],
+    "possible_diseases": ["Anemia", "Hemophilia", "Thalassemia"],
+    "description": "Supplies blood and blood components for transfusions and donation management."
+  },
+  "BREAST CENTER": {
+    "symptoms": ["breast lump", "nipple discharge", "breast pain", "swelling"],
+    "related_issues": ["family history of breast cancer", "mastitis", "changes in breast tissue"],
+    "possible_diseases": ["Breast cancer", "Fibroadenoma", "Mastitis"],
+    "description": "Diagnosis and treatment of breast diseases including cancer and benign conditions."
+  },
+  "CARDIO THORACIC SURGERY": {
+    "symptoms": ["heart surgery follow-up", "lung surgery follow-up", "severe chest pain"],
+    "related_issues": ["valve disorders", "coronary artery disease"],
+    "possible_diseases": ["Coronary artery disease", "Heart valve disease", "Lung surgery complications"],
+    "description": "Performs surgeries of the heart, lungs, and thoracic cavity."
+  },
+  "CARDIOLOGY": {
+    "symptoms": ["chest pain", "shortness of breath", "palpitations", "fainting"],
+    "related_issues": ["high blood pressure", "arrhythmia", "fatigue with exertion"],
+    "possible_diseases": ["Hypertension", "Arrhythmia", "Coronary artery disease", "Heart failure"],
+    "description": "Diagnosis and treatment of heart-related conditions."
+  },
+  "CARDIOVASCULAR THORACIC SURGERY": {
+    "symptoms": ["coronary artery surgery follow-up", "severe chest pain", "shortness of breath"],
+    "related_issues": ["valve replacement follow-up", "thoracic aorta surgery"],
+    "possible_diseases": ["Coronary artery disease", "Aortic aneurysm", "Heart valve disease"],
+    "description": "Performs advanced heart and thoracic surgeries."
+  },
+  "CASULITY(MCH)": {
+    "symptoms": ["trauma", "bleeding", "sudden illness", "fractures"],
+    "related_issues": ["accidents", "emergency care", "wounds"],
+    "possible_diseases": ["Injuries", "Acute infections", "Emergency surgical conditions"],
+    "description": "Handles emergency and trauma cases in maternity and child hospital."
+  },
+  "CITYCENTER DOCTORS": {
+    "symptoms": ["general consultation", "minor illness", "routine checkups"],
+    "related_issues": ["follow-up care", "preventive medicine"],
+    "possible_diseases": ["Common cold", "Flu", "Mild infections"],
+    "description": "General outpatient care for common health issues."
+  },
+  "DENTAL": {
+    "symptoms": ["tooth pain", "gum bleeding", "cavity discomfort"],
+    "related_issues": ["wisdom tooth pain", "sensitivity", "oral hygiene issues"],
+    "possible_diseases": ["Dental caries", "Gingivitis", "Tooth abscess"],
+    "description": "Diagnosis and treatment of general dental problems."
+  },
+  "DENTAL SURGERY": {
+    "symptoms": ["tooth extraction requirement", "jaw pain", "impacted teeth"],
+    "related_issues": ["wisdom tooth surgery", "oral surgery follow-up"],
+    "possible_diseases": ["Impacted tooth", "Oral cysts", "Jaw fractures"],
+    "description": "Performs surgical procedures on teeth and oral cavity."
+  },
+  "DERMATOLOGY": {
+    "symptoms": ["skin rash", "itching", "acne", "eczema", "hair loss"],
+    "related_issues": ["allergic reactions", "psoriasis", "fungal infections"],
+    "possible_diseases": ["Eczema", "Psoriasis", "Dermatitis", "Acne vulgaris"],
+    "description": "Diagnosis and treatment of skin, hair, and nail conditions."
+  },
+  "DIABETOLOGY": {
+    "symptoms": ["frequent urination", "excessive thirst", "fatigue", "high blood sugar"],
+    "related_issues": ["weight changes", "slow healing", "blurred vision"],
+    "possible_diseases": ["Type 1 Diabetes", "Type 2 Diabetes", "Gestational diabetes"],
+    "description": "Manages diabetes and blood sugar-related conditions."
+  },
+  "EMERGENCY": {
+    "symptoms": ["sudden illness", "severe pain", "trauma", "accident injuries"],
+    "related_issues": ["bleeding", "shock", "acute symptoms"],
+    "possible_diseases": ["Heart attack", "Stroke", "Fractures", "Acute infections"],
+    "description": "Provides immediate care for acute medical conditions and trauma."
+  },
+  "ENDOCRINOLOGY": {
+    "symptoms": ["weight changes", "fatigue", "hormonal imbalance", "thyroid swelling"],
+    "related_issues": ["diabetes", "growth disorders", "metabolic issues"],
+    "possible_diseases": ["Hypothyroidism", "Hyperthyroidism", "Cushing's syndrome"],
+    "description": "Diagnosis and management of hormonal and metabolic disorders."
+  },
+  "ENDOCRINOLOGY & DIABETOLOGY": {
+    "symptoms": ["high blood sugar", "weight changes", "fatigue", "hormonal imbalance"],
+    "related_issues": ["diabetes complications", "thyroid issues", "metabolic disorders"],
+    "possible_diseases": ["Type 2 Diabetes", "Hypothyroidism", "Cushing's syndrome"],
+    "description": "Integrated care for diabetes and hormonal disorders."
+  },
+  "ENT": {
+    "symptoms": ["ear pain", "hearing loss", "sore throat", "nasal blockage"],
+    "related_issues": ["sinus infections", "tonsillitis", "tinnitus", "vertigo"],
+    "possible_diseases": ["Otitis media", "Sinusitis", "Tonsillitis", "Hearing loss"],
+    "description": "Diagnosis and treatment of ear, nose, and throat problems."
+  }
+}

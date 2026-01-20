@@ -36,6 +36,10 @@ EDITABLE_FIELDS = {
     "phone number": "MOBILE"
 }
 
+# ---------------- YES / NO (VOICE SAFE) ----------------
+YES_WORDS = {"yes", "y", "yeah", "ya", "ok", "okay", "correct", "continue"}
+NO_WORDS  = {"no", "n", "nope", "nah", "wrong", "edit"}
+
  
 def is_appointment_intent(user_text):
     text = user_text.lower().strip()
@@ -45,7 +49,7 @@ def is_appointment_intent(user_text):
 # ================= SESSION STATE =================
 class SessionState:
     def __init__(self):
-        self.step = "START"# ✅ ADD THIS
+        self.step = "START"
         self.department = None
         self.suggested_department = None
         self.doctor = None
@@ -135,12 +139,12 @@ def normalize_name(text: str):
 def extract_choice(user_text, options, context, use_llm=True):
     user_text_norm = normalize_name(user_text)
 
-    # 1️⃣ Exact / substring match (fast)
+    #  Exact / substring match (fast)
     for opt in options:
         if normalize_name(opt) in user_text_norm:
             return opt
 
-    # 2️⃣ Fuzzy match (voice tolerant)
+    # Fuzzy match (voice tolerant)
     normalized_options = {opt: normalize_name(opt) for opt in options}
 
     best = process.extractOne(
@@ -156,7 +160,7 @@ def extract_choice(user_text, options, context, use_llm=True):
                 if norm == best_match:
                     return original
 
-    # 3️⃣ LLM fallback (last resort)
+    #  LLM fallback (last resort)
     if use_llm:
         try:
             response = client.chat.completions.create(
@@ -174,6 +178,51 @@ def extract_choice(user_text, options, context, use_llm=True):
             print(f"Extraction Error: {e}")
 
     return None
+
+def normalize_doctor_name(text: str) -> str:
+    text = text.lower()
+    text = re.sub(r'\b(dr|doctor|sir|madam)\b', '', text)
+    text = re.sub(r'[^\w\s]', '', text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text
+
+def normalize_text(text: str) -> str:
+    return re.sub(r'\s+', ' ', re.sub(r'[^\w\s]', '', text.lower())).strip()
+
+def extract_doctor_from_voice(user_text, doctors):
+    user_norm = normalize_doctor_name(user_text)
+
+def extract_doctor_from_voice(user_text, doctors):
+    user_norm = normalize_doctor_name(user_text)
+    doctor_map = {d: normalize_doctor_name(d) for d in doctors}
+
+    # Substring match
+    direct_matches = [
+        original for original, norm in doctor_map.items()
+        if norm in user_norm or user_norm in norm
+    ]
+
+    if direct_matches:
+        return direct_matches, 95
+
+    # Fuzzy match
+    matches = process.extract(
+        user_norm,
+        doctor_map.values(),
+        scorer=fuzz.token_set_ratio,
+        limit=5
+    )
+
+    fuzzy_matches = []
+    for norm_name, score, _ in matches:
+        if score >= 70:
+            for original, norm in doctor_map.items():
+                if norm == norm_name:
+                    fuzzy_matches.append(original)
+
+    return list(set(fuzzy_matches)), max([m[1] for m in matches], default=0)
+
+
 # ================= CHAT BOT ENTRY =================
 async def chat_bot(request):
     data = await request.json()
@@ -205,7 +254,7 @@ async def chat_bot(request):
     # ---------------- CALL LLM ONLY AT START ----------------
     # ---------------- START STEP CHECK ----------------
     if session_state.step == "START":
-    # 1️⃣ If user clearly wants to book or says greeting
+    #  If user clearly wants to book or says greeting
         if is_appointment_intent(user_message):
             session_state.step = "DEPARTMENT"
         # Immediately ask for department using friendly AI reply
@@ -213,7 +262,7 @@ async def chat_bot(request):
                          "Please choose a department:~" +
                          "".join(f" **{d}**" for d in departments)}
  
-    # 2️⃣ Call LLM only if user input is not clearly appointment/greeting
+    # Call LLM only if user input is not clearly appointment/greeting
         response = client.chat.completions.create(
             model=MODEL,  
             messages=[
@@ -307,7 +356,7 @@ def process_flow(llm_output, state: SessionState, user_message: str, doctors: li
                   "".join(f" **{d}**" for d in departments)
  
        
-        # ---------- HEALTH PROBLEM ----------
+    # ---------- HEALTH PROBLEM ----------
     # ---------- HEALTH PROBLEM ----------
     if intent == "HEALTH_PROBLEM" and entities.get("health_problem"):
         suggested = entities.get("suggested_department")    
@@ -329,7 +378,7 @@ def process_flow(llm_output, state: SessionState, user_message: str, doctors: li
    
         state.step = "DEPARTMENT"
  
-    # 🔧 FIX 3: SAFE, DOCTOR-FIRST MESSAGE (NO DIAGNOSIS)
+    # FIX 3: SAFE, DOCTOR-FIRST MESSAGE (NO DIAGNOSIS)
         return (
             "I’m not able to determine the exact condition based on symptoms alone.\n"
             f"A doctor from our *{state.suggested_department}* department "
@@ -338,60 +387,49 @@ def process_flow(llm_output, state: SessionState, user_message: str, doctors: li
             + "\n".join(f"**{d}**" for d in departments)
         )
  
- 
- 
     # ---------------- DEPARTMENT STEP ----------------
     if state.step == "DEPARTMENT":
-    # Confirm suggested department
-        if state.suggested_department and user_text in {"yes", "ok", "continue"}:
-            state.department = state.suggested_department
- 
-    # User selects another department via LLM entities
-        elif entities.get("department_name"):
-            dept_name = entities["department_name"]
- 
-            if isinstance(dept_name, list):
-                dept_name = dept_name[0]
- 
-            if isinstance(dept_name, str) and dept_name.lower() in dept_map:
-                state.department = dept_map[dept_name.lower()]
-            else:
-                return "Please select a valid department from the list."
- 
-    # User typed department name directly
-        else:
-    # Exact match
-            for d in dept_map:
-                if user_text == d.lower():
-                    state.department = dept_map[d]
-                    break
-            else:
-        # 🔹 FUZZY MATCH (short forms like cardio, general)
-                match, score, _ = process.extractOne(
-                user_text,
-                dept_map.keys(),
-                scorer=fuzz.partial_ratio
+        user_norm = normalize_text(user_message)
+
+    #  EXACT MATCH → auto select
+        for dept in departments:
+            if user_norm == normalize_text(dept):
+                state.department = dept
+                state.step = "DOCTOR"
+                return "Please choose a doctor:~" + "".join(f"**{d}**" for d in doctors)
+    #  FUZZY / PARTIAL MATCH → MULTIPLE SUPPORT
+        matches = process.extract(
+            user_norm,
+            [normalize_text(d) for d in departments],
+            scorer=fuzz.token_set_ratio,
+            limit=5
         )
+        matched_departments = [
+            dept for dept in departments
+            if any(
+                normalize_text(dept) == m and score >= 70
+                for m, score, _ in matches
+            )
+        ]
 
-                if score >= 70:
-                    state.pending_department = dept_map[match]
-                    state.step = "CONFIRM_DEPARTMENT"
-                    return (
-                        f"Are you referring to **{state.pending_department}** department?~"
-                    "**Yes** **No**"
-                )
-
-                return "Please select a valid department from the list."
-
+    # Multiple departments
+        if len(matched_departments) > 1:
+            return (
+                "I found multiple matching departments. Please choose one:~"
+                + "".join(f"**{d}**" for d in matched_departments)
+            )
+    # Single department → confirm
     
-        state.step = "DOCTOR"
- 
-        if not doctors:
-            return "Oops! There are no doctors available right now."
- 
-        return f"Please choose a doctor from the list below:" "~"+ \
-               "".join(f"**{d}**" for d in doctors)
-    
+        if len(matched_departments) == 1:
+            state.pending_department = matched_departments[0]
+            state.step = "CONFIRM_DEPARTMENT"
+            return (
+                f"Are you referring to *{state.pending_department}* department?~"
+                "**Yes** **No**"
+            )
+
+        return "Please select a valid department from the list."
+
     # ---------------- CONFIRM DEPARTMENT ----------------
     if state.step == "CONFIRM_DEPARTMENT":
         if user_text in {"yes", "y"}:
@@ -413,27 +451,64 @@ def process_flow(llm_output, state: SessionState, user_message: str, doctors: li
 
         return "Please confirm~**Yes** **No**"
 
+    if state.step == "CONFIRM_DOCTOR":
+        if user_text in {"yes", "y"}:
+            state.doctor = state.pending_doctor
+            state.pending_doctor = None
+            state.step = "SLOT"
+
+            slots = get_appointment_slots()
+            if not slots:
+                return "Sorry, no slots are available right now."
+
+            state.available_slots = slots
+            return "Available slots:~" + "".join(f"**{s}**" for s in slots)
+        if user_text in {"no", "n"}:
+            state.pending_doctor = None
+            state.step = "DOCTOR"
+            return (
+            "Okay 👍 Please choose a doctor:~"
+            + "".join(f"**{d}**" for d in doctors)
+        )
+
+        return "Please confirm~**Yes** **No**"
 
    
    # ---------------- DOCTOR STEP ----------------
+    # ---------------- DOCTOR STEP ----------------
     if state.step == "DOCTOR":
         doctors = get_doctors()
-        matched = next((d for d in doctors if user_text == d.lower()), None)
-        if not matched:
-            return "Please select a doctor from the list:~" + " ".join(f"**{d}**" for d in doctors)
- 
-        state.doctor = matched
+        matched_doctors, score = extract_doctor_from_voice(user_message, doctors)
+
+    
+        if not matched_doctors:
+            return "Please choose a doctor:~" + "".join(f"**{d}**" for d in doctors)
+
+    
+        if len(matched_doctors) > 1:
+            return (
+            "I found multiple matching doctors. Please choose one:~"
+            + "".join(f"**{d}**" for d in matched_doctors)
+        )
+
+    # Single doctor but low confidence
+        if score < 85:
+            state.pending_doctor = matched_doctors[0]
+            state.step = "CONFIRM_DOCTOR"
+            return f"Did you mean **{matched_doctors[0]}**?~**Yes** **No**"
+
+   
+        state.doctor = matched_doctors[0]
         state.step = "SLOT"
- 
-        # Fetch slots from API (no doctor/date needed)
-        from services.slot_services import get_appointment_slots
-        slots = get_appointment_slots()  # returns list of strings
+
+        slots = get_appointment_slots()
         if not slots:
-            return "Sorry, there are no available slots right now."
- 
+            return "Sorry, no slots are available right now."
+
         state.available_slots = slots
-        return f"Available slots:~" + " ".join(f"**{s}**" for s in slots)
- 
+        return "Available slots:~" + "".join(f"**{s}**" for s in slots)
+    
+
     # ---------------- SLOT STEP ----------------
     if state.step == "SLOT":
         slots = getattr(state, "available_slots", [])
@@ -452,7 +527,31 @@ def process_flow(llm_output, state: SessionState, user_message: str, doctors: li
         state.step = "NAME"
         return "Got it 👍 Let's take your information.~Please enter the your name:"
  
- 
+    # ---------------- CONFIRM DOCTOR ----------------
+    if state.step == "CONFIRM_DOCTOR":
+        doctors = get_doctors()
+
+    # If user repeats / clicks the same doctor → accept
+        if normalize_name(user_message) == normalize_name(state.pending_doctor):
+            state.doctor = state.pending_doctor
+            state.pending_doctor = None
+            state.step = "SLOT"
+
+            slots = get_appointment_slots()
+            if not slots:
+                return "Sorry, there are no available slots right now."
+
+            state.available_slots = slots
+            return "Available slots:~" + " ".join(f"**{s}**" for s in slots)
+    # Otherwise → fallback to full list
+        state.pending_doctor = None
+        state.step = "DOCTOR"
+        return (
+            "Please choose a doctor from the list:~"
+            + " ".join(f"**{d}**" for d in doctors)
+        )
+
+
  
     # ---------------- NAME STEP ----------------
     if state.step == "NAME":
